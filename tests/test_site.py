@@ -108,3 +108,24 @@ def test_results_use_only_committed_reports(built):
     tracked_names = {Path(line).name for line in tracked.splitlines()}
     published = {p.name for p in (built / "evidence").glob("*.json")}
     assert published and published <= tracked_names, published - tracked_names
+
+
+def test_in_browser_checker_is_published(built):
+    check = built / "check"
+    for name in ("index.html", "app.js", "core.js", "labels.js", "app.css", "base.css", "own-bill.csv"):
+        assert (check / name).is_file(), name
+    assert not (check / "parity.mjs").exists() and not (check / "package.json").exists()
+    assert (check / "own-bill.csv").read_text(encoding="utf-8") == (ROOT / "templates" / "own-bill.csv").read_text(encoding="utf-8")
+    for name, html in pages(built).items():
+        assert 'href="check/index.html"' in html, f"{name} should link to the checker"
+
+
+def test_checker_assets_are_cache_busted(built):
+    # GitHub Pages caches files for minutes: a new page must never run with an old script
+    import hashlib
+    check = built / "check"
+    html = (check / "index.html").read_text(encoding="utf-8")
+    app = (check / "app.js").read_text(encoding="utf-8")
+    for name, text in (("app.js", html), ("app.css", html), ("base.css", html), ("core.js", app), ("labels.js", app)):
+        digest = hashlib.sha256((check / name).read_bytes()).hexdigest()[:10]
+        assert f"{name}?v={digest}" in text, name

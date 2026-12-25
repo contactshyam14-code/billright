@@ -113,7 +113,7 @@ def staticize(doc: str, links: dict[str, str], note: str = "") -> str:
     doc = re.sub(r"<form\b.*?</form>", lambda m: _form(m.group(0), links), doc, flags=re.S)
     doc = re.sub(r"<script>.*?</script>", "", doc, flags=re.S)
     doc = doc.replace('<a href="/privacy">Saved files</a>', "")
-    doc = doc.replace('<a href="/">Check a bill</a>', '<a href="/">Demo</a>')
+    doc = doc.replace('<a href="/">Check a bill</a>', '<a href="/">Demo</a><a href="check/index.html">Check my bill</a>')
     doc = re.sub(r"<footer>.*?</footer>", f"<footer>{ui.esc(FOOTER)}</footer>", doc, flags=re.S)
 
     def href(m: re.Match) -> str:
@@ -141,12 +141,47 @@ def _index(app: ui.App, runs: list[tuple]) -> str:
 It flags possible overcharges with the arithmetic shown and drafts a dispute letter that only you can approve.
 It never pays or sends anything.</p>
 <ul class="trust"><li>Local processing</li><li>Line-by-line arithmetic</li><li>Letters stay in your hands</li></ul></section>
+<section class="panel feature"><h2>Check your own bill, in your browser</h2>
+<p class="sub">Type in or open the lines from your bill and EOB. The arithmetic runs in your browser, which is told to block every
+network request, so nothing is uploaded and nothing is kept. It is tested to give the same answers as the Python version.</p>
+<div class="actions"><a class="btn primary" href="check/index.html">Check my bill</a></div></section>
 <h2 class="section">Recorded checks on synthetic bills</h2><div class="grid">{cards}</div>
 <h2 class="section">Run it yourself</h2><div class="panel"><p>The real app runs only on your own computer
 (<code>billright ui</code>, at 127.0.0.1). It reads your bill and EOB from text PDFs or a CSV template, and has you confirm every number.
 The optional local AI runs through Ollama. To install it, clone <a href="{REPO_URL}">the repository</a> and follow the README section
 “Run it from a fresh clone”.</p></div>"""
     return app.page("Demo", body)[2].decode("utf-8")
+
+
+WEB_FILES = ("index.html", "app.js", "core.js", "labels.js", "app.css")
+
+
+def _checker(src: Path, dst: Path) -> None:
+    """The in-browser checker (web/): its page, scripts and styles, the web app's stylesheet and the
+    blank CSV template. Test harness files (parity.mjs, package.json) are not published."""
+    import hashlib
+    dst.mkdir(parents=True, exist_ok=True)
+    for name in WEB_FILES:
+        shutil.copy(src / "web" / name, dst / name)
+    (dst / "base.css").write_text(ui.CSS, encoding="utf-8")
+    shutil.copy(src / "templates" / "own-bill.csv", dst / "own-bill.csv")
+
+    # Cache busting: GitHub Pages caches files for minutes, so each reference carries a hash of the
+    # file's content. A new page never runs with an old script. Leaves first, then what imports them.
+    def tag(name: str) -> str:
+        return f"{name}?v={hashlib.sha256((dst / name).read_bytes()).hexdigest()[:10]}"
+
+    def rewrite(name: str, refs: dict[str, str]) -> None:
+        text = (dst / name).read_text(encoding="utf-8")
+        for old, new in refs.items():
+            assert text.count(old) == 1, f"{name}: expected one {old}"
+            text = text.replace(old, new)
+        (dst / name).write_text(text, encoding="utf-8", newline="\n")
+
+    rewrite("app.js", {'from "./core.js"': f'from "./{tag("core.js")}"',
+                       'from "./labels.js"': f'from "./{tag("labels.js")}"'})
+    rewrite("index.html", {'src="app.js"': f'src="{tag("app.js")}"', 'href="app.css"': f'href="{tag("app.css")}"',
+                           'href="base.css"': f'href="{tag("base.css")}"'})
 
 
 def build(src: Path, out: Path) -> Path:
@@ -183,12 +218,14 @@ def build(src: Path, out: Path) -> Path:
             note = _note(case, decider, built_on)
             pages[f"run-{slug}.html"] = (app.show_run("eval", d.name)[2].decode("utf-8"), note)
             trace = viewer.render(d).read_text(encoding="utf-8")
-            trace = trace.replace("<main>", f'<main><p><a href="run-{slug}.html">&larr; Back to the result</a></p>', 1)
+            trace = trace.replace("<main>", f'<main><p><a href="run-{slug}.html">&larr; Back to the result</a> · '
+                          '<a href="check/index.html">Check my own bill</a></p>', 1)
             pages[f"trace-{slug}.html"] = (trace, note)
             if slug in drafts:
                 pages[f"letter-{slug}.html"] = (app.show_draft("eval", drafts[slug][0])[2].decode("utf-8"),
                                                 "Gate G1, read-only. The approval is bound to the SHA-256 of the text shown.")
         for name, (doc, note) in pages.items():
             (out / name).write_text(staticize(doc, links, note), encoding="utf-8")
+    _checker(src, out / "check")
     (out / ".nojekyll").write_text("", encoding="utf-8")
     return out

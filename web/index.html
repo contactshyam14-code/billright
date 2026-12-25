@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Check my bill · BillRight</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header><a class="brand" href="../index.html">BillRight<small>check your medical bill against your EOB</small></a>
+<nav aria-label="Main"><a href="../index.html">Demo</a><a href="index.html" aria-current="page">Check my bill</a><a href="../results.html">Results</a><a href="../how.html">How it works</a></nav></header>
+<main id="main">
+
+<section class="hero2">
+<p class="eyebrow">Runs in your browser · nothing is uploaded · free</p>
+<h1>Check your bill against your EOB</h1>
+<p class="lead">Enter the lines from your itemized bill and your insurer’s Explanation of Benefits (EOB). BillRight compares them with plain arithmetic and shows where the bill asks for more than your EOB says you owe.</p>
+<ul class="trust"><li>Your bill never leaves this device</li><li>No account, no storage</li><li>You approve any letter</li></ul>
+</section>
+
+<div class="banner ok" role="note"><b>Your bill never leaves this device.</b> This page has no server behind it. Its Content-Security-Policy tells your browser to block every network request (<code>connect-src 'none'</code>), and nothing is saved: close the tab and it’s gone.
+<details><summary>What this does and doesn’t protect</summary>
+<ul><li>The arithmetic runs in this tab, in <code>core.js</code>. It gives the same results as the Python reference version, checked by automated tests.</li>
+<li>GitHub, which hosts this page, can see that someone visited. It never receives what you type or open.</li>
+<li>Browser extensions can read any page, including this one. On a shared or untrusted computer, use a private window or don’t enter real details.</li></ul></details></div>
+
+<div class="banner flag" role="note">BillRight has been tested on synthetic bills only. It has <b>not been tested on real bills</b>. A flag is a possible issue worth asking about. This is not medical, legal or financial advice.</div>
+
+<section class="panel feature" id="step-load" aria-labelledby="h-load">
+<h2 id="h-load"><span class="n">1</span> Add your rows</h2>
+<p class="sub">Use the BillRight CSV template, type the rows in below, or try a fictional example first.</p>
+<div class="grid three">
+<div class="drop"><label for="csv-file">Open a filled-in template (.csv)</label><input id="csv-file" type="file" accept=".csv,text/csv" disabled>
+<p class="note">Read by this tab only. <a href="own-bill.csv" download>Download the blank template</a></p></div>
+<div class="drop"><b>Type it in</b><p class="note">Start an empty table and copy each line from your paper bill and EOB.</p>
+<button class="secondary" type="button" id="btn-empty" disabled>Start an empty table</button></div>
+<div class="drop"><b>Try an example</b><p class="note">A fictional emergency-room bill with planted errors.</p>
+<button class="secondary" type="button" id="btn-sample" disabled>Load the synthetic example</button></div>
+</div>
+<noscript><div class="banner flag">This checker needs JavaScript. It runs only in this tab.</div></noscript>
+<div id="load-msg" role="status" aria-live="polite"></div>
+</section>
+
+<section class="panel hidden" id="step-rows" aria-labelledby="h-rows">
+<h2 id="h-rows"><span class="n">2</span> Check every row against your paper</h2>
+<p class="sub">Bill rows come from the itemized bill. EOB rows come from the insurer’s Explanation of Benefits. “You owe” is what each document says you pay.
+Rows are matched by <b>date and code</b>, so copy both exactly.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Rows to check"><table class="rows" id="rows-table"><thead><tr>
+<th scope="col">From</th><th scope="col">Line</th><th scope="col">Date</th><th scope="col">Code</th><th scope="col">Description</th><th scope="col">Units</th>
+<th scope="col">Charged</th><th scope="col">Allowed <small>(EOB)</small></th><th scope="col">Plan paid <small>(EOB)</small></th><th scope="col">You owe</th>
+<th scope="col">Network <small>(EOB)</small></th><th scope="col">Place of service <small>(bill)</small></th><th scope="col"><span class="sr">Remove</span></th>
+</tr></thead><tbody></tbody></table></div>
+<div class="actions"><button class="secondary" type="button" id="btn-add-bill">Add a bill row</button><button class="secondary" type="button" id="btn-add-eob">Add an EOB row</button></div>
+<label for="stated-total">Total amount due printed on the bill</label>
+<input id="stated-total" class="total-entry" inputmode="decimal" placeholder="e.g. 414.79" autocomplete="off">
+<p class="note">Leave it empty if the bill shows no total. The total is then not checked, and no letter can be drafted.</p>
+<div class="actions"><button class="primary" type="button" id="btn-check">Check my bill</button></div>
+</section>
+
+<section id="step-results" class="hidden" aria-labelledby="h-results" aria-live="polite"></section>
+
+<section class="panel hidden" id="step-letter" aria-labelledby="h-letter">
+<h2 id="h-letter"><span class="n">4</span> Approve the letter, if you want one</h2>
+<p class="sub">Every amount in the letter comes from the arithmetic above. Fill in the names, read the exact text, then approve it. Approval is bound to the SHA-256 of that text: change anything and you approve again.</p>
+<div class="grid three">
+<div><label for="provider">Provider (as on the bill)</label><input id="provider" class="text-entry" autocomplete="off" placeholder="[provider]"></div>
+<div><label for="patient">Your name</label><input id="patient" class="text-entry" autocomplete="off" placeholder="[your name]"></div>
+<div><label for="statement-date">Statement date</label><input id="statement-date" class="text-entry" autocomplete="off" placeholder="(date not given)"></div>
+</div>
+<h3>Exactly what you are approving</h3>
+<pre class="view" id="view" tabindex="0" aria-label="Text being approved"></pre>
+<p class="hash" id="view-hash"></p>
+<label class="check"><input type="checkbox" id="read-it"> I have read the exact text above.</label>
+<div class="actions"><button class="approve" type="button" id="btn-approve" disabled>Approve this text</button>
+<span id="approve-msg" class="status" role="status" aria-live="polite"></span></div>
+<div class="actions hidden" id="after-approve"><a class="btn primary" id="btn-download" download>Download the letter (.txt)</a>
+<button class="secondary" type="button" id="btn-copy">Copy the letter</button></div>
+<p class="note">BillRight never sends anything. Not approving? Just close the tab: nothing is kept.</p>
+</section>
+
+<div class="actions"><button class="danger" type="button" id="btn-clear">Clear everything</button></div>
+</main>
+<footer>Runs in your browser only. Flags are possible issues worth asking about, not medical, legal or financial advice. BillRight never sends anything.</footer>
+</body>
+</html>
