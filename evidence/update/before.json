@@ -1,0 +1,50 @@
+{
+  "simulated_clear_all": {
+    "exit": "complete",
+    "decider": "simulation-clear-all",
+    "disagreements": [
+      "B3",
+      "B4"
+    ],
+    "old_all_clear": true,
+    "old_total_claim": true,
+    "review_required": false,
+    "total_not_checked": false,
+    "total_tool_called": false,
+    "letter_offered": false,
+    "draft_post_status": 400,
+    "issue_amounts": []
+  },
+  "missing_total": {
+    "exit": "complete",
+    "decider": "rules",
+    "disagreements": [],
+    "old_all_clear": false,
+    "old_total_claim": true,
+    "review_required": false,
+    "total_not_checked": false,
+    "total_tool_called": true,
+    "letter_offered": true,
+    "draft_post_status": 303,
+    "issue_amounts": [
+      "61.28",
+      "92.20"
+    ]
+  },
+  "rules_recovery": {
+    "exit": "complete",
+    "decider": "rules",
+    "disagreements": [],
+    "old_all_clear": false,
+    "old_total_claim": true,
+    "review_required": false,
+    "total_not_checked": false,
+    "total_tool_called": true,
+    "letter_offered": true,
+    "draft_post_status": 303,
+    "issue_amounts": [
+      "115.08",
+      "77.00"
+    ]
+  }
+}

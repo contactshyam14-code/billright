@@ -1,0 +1,48 @@
+Result: complete (every bill line and the total are resolved)
+Decider: rules · steps: 10 · tokens: 0
+Possible issues worth asking about (amounts computed by code):
+  - balance_billing on B3: $115.08
+  - not_on_eob on B4: $77.00
+Not medical, legal or financial advice. Your provider and insurer are the authority on your bill.
+Trace: <project>\runs\20261219T181436Z-case-dev-011-abb46b\trace.jsonl
+================================================================
+BillRight - approve this dispute letter?
+================================================================
+Case: case-dev-011    Patient: Jordan Diaz (fictional)
+Provider: Example Family Clinic (fictional)
+
+FLAGGED ISSUES (amounts recomputed by code from the bill and EOB):
+  - balance_billing: bill B3 / EOB E3: $115.08
+  - not_on_eob: bill B4 / EOB -: $77.00
+  Total possible overcharge: $192.08
+
+NOT CHECKED by BillRight:
+  - whether the care was medically necessary (out of scope)
+  - whether the codes on the bill describe the care you actually received
+  - your deductible, out-of-pocket maximum or plan rules beyond this EOB
+  - state law and the No Surprises Act: possible issues are worth asking about, not legal findings
+
+LETTER:
+----------------------------------------------------------------
+To: Billing Office, Example Family Clinic (fictional)
+Re: Statement dated 2026-09-21
+
+Hello,
+
+I compared my itemized bill with my insurer's Explanation of Benefits and found
+possible errors. Please review the following and send me a corrected bill:
+
+1. Line B3 asks me to pay more than my patient responsibility on the EOB. Amount in question: $115.08.
+2. Line B4 does not appear on my insurer's Explanation of Benefits. Amount in question: $77.00.
+
+Total amount in question: $192.08.
+
+Please put any collection activity on hold while this is reviewed, and send me an
+itemized explanation of any charge you believe is correct.
+
+Thank you,
+Jordan Diaz (fictional)
+----------------------------------------------------------------
+
+Approving writes this letter to the outbox folder. It does not send it. You send it.
+Approve (a), refuse (r) or defer (d)? Reason for defer: Recorded: defer.

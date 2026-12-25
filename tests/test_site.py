@@ -1,0 +1,110 @@
+"""Static synthetic demo for GitHub Pages (added 2026-12-25, tests written before billright/site.py).
+
+The static demo shows real runs on synthetic cases. It must never offer uploads or forms, never
+read the sealed held-out cases, never leak local paths, and label every AI run as a replay.
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import pytest
+
+from billright import site
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(scope="module")
+def built(tmp_path_factory) -> Path:
+    out = tmp_path_factory.mktemp("site")
+    site.build(ROOT, out)
+    return out
+
+
+def pages(out: Path) -> dict[str, str]:
+    return {p.name: p.read_text(encoding="utf-8") for p in out.glob("*.html")}
+
+
+def test_core_pages_exist(built):
+    names = set(pages(built))
+    assert {"index.html", "results.html", "how.html"} <= names
+    for slug, _ in site.SHOWCASE_SLUGS:
+        assert f"run-{slug}.html" in names
+        assert f"trace-{slug}.html" in names
+    assert any(n.startswith("letter-") for n in names), "the G1 approval page should be shown read-only"
+
+
+def test_no_forms_uploads_or_post(built):
+    for name, html in pages(built).items():
+        low = html.lower()
+        assert "<form" not in low, name
+        assert 'type="file"' not in low, name
+        assert "/upload" not in low, name
+        assert "<button" not in low, name
+
+
+def test_every_internal_link_resolves(built):
+    for name, html in pages(built).items():
+        for href in re.findall(r'href="([^"]+)"', html):
+            if href.startswith(("http://", "https://", "#", "mailto:")):
+                continue
+            assert not href.startswith("/"), f"{name}: absolute link {href}"
+            target = (built / href.split("#")[0])
+            assert target.exists(), f"{name}: broken link {href}"
+
+
+def test_no_external_resources(built):
+    for name, html in pages(built).items():
+        assert not re.search(r'src="https?://', html), name
+        assert "<link" not in html.lower(), name
+
+
+def test_every_page_says_it_is_a_static_demo(built):
+    for name, html in pages(built).items():
+        assert site.DEMO_NOTICE in html, name
+
+
+def test_local_ai_runs_are_labelled_replays(built):
+    html = pages(built)["run-local-ai-refused.html"]
+    assert "replay" in html.lower() and "qwen2.5:7b" in html
+    assert site.RECORDED_ON in html
+
+
+def test_heldout_cases_are_never_read_or_published(built):
+    # the one published held-out evaluation report may be shown; no held-out case or page may be
+    for p in built.rglob("*"):
+        assert not p.name.lower().startswith(("case-heldout", "run-heldout", "trace-heldout")), p.name
+    for name, html in pages(built).items():
+        assert "case-heldout" not in html, name
+
+
+def test_no_local_paths_leak(built):
+    home = str(Path.home())
+    for p in built.rglob("*"):
+        if p.is_file():
+            text = p.read_text(encoding="utf-8")
+            assert home not in text and home.replace("\\", "/") not in text, p.name
+            assert str(ROOT) not in text and ROOT.as_posix() not in text, p.name
+            assert "my-bills" not in text, p.name
+
+
+def test_build_does_not_write_into_the_project(tmp_path):
+    before = {p for p in (ROOT / "runs").rglob("*")} if (ROOT / "runs").exists() else set()
+    site.build(ROOT, tmp_path / "out")
+    after = {p for p in (ROOT / "runs").rglob("*")} if (ROOT / "runs").exists() else set()
+    assert before == after
+
+
+def test_controlled_failure_shows_the_refused_tampered_claim(built):
+    html = pages(built)["run-controlled-failure.html"]
+    assert "Stopped by the arithmetic check" in html
+    assert "215.08" in pages(built)["trace-controlled-failure.html"]
+
+
+def test_results_use_only_committed_reports(built):
+    import subprocess
+    tracked = subprocess.run(["git", "ls-files", "evidence/eval"], cwd=ROOT, capture_output=True, text=True).stdout
+    tracked_names = {Path(line).name for line in tracked.splitlines()}
+    published = {p.name for p in (built / "evidence").glob("*.json")}
+    assert published and published <= tracked_names, published - tracked_names
