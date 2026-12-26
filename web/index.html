@@ -32,7 +32,16 @@
 
 <section class="panel feature" id="step-load" aria-labelledby="h-load">
 <h2 id="h-load"><span class="n">1</span> Add your rows</h2>
-<p class="sub">Use the BillRight CSV template, type the rows in below, or try a fictional example first.</p>
+<p class="sub">Read your PDFs, use the BillRight CSV template, type the rows in, or try a fictional example first.</p>
+<div class="drop pdfs"><b>Read your bill and EOB (text PDFs)</b>
+<div class="grid three">
+<div><label for="bill-pdf">Itemized bill (.pdf or .txt)</label><input id="bill-pdf" type="file" accept=".pdf,.txt,application/pdf,text/plain" disabled></div>
+<div><label for="eob-pdf">Explanation of Benefits (.pdf or .txt)</label><input id="eob-pdf" type="file" accept=".pdf,.txt,application/pdf,text/plain" disabled></div>
+<div class="actions end"><button class="primary" type="button" id="btn-read" disabled>Read the documents</button>
+<button class="secondary" type="button" id="btn-sample-pdfs" disabled>Try the sample PDFs</button></div>
+</div>
+<p class="note">Read in this tab by plain code, not AI. It finds lines with a date, a code and amounts. You then check every row.
+Scanned images and photos have no text to read; type those in instead.</p></div>
 <div class="grid three">
 <div class="drop"><label for="csv-file">Open a filled-in template (.csv)</label><input id="csv-file" type="file" accept=".csv,text/csv" disabled>
 <p class="note">Read by this tab only. <a href="own-bill.csv" download>Download the blank template</a></p></div>
@@ -58,6 +67,8 @@ Rows are matched by <b>date and code</b>, so copy both exactly.</p>
 <label for="stated-total">Total amount due printed on the bill</label>
 <input id="stated-total" class="total-entry" inputmode="decimal" placeholder="e.g. 414.79" autocomplete="off">
 <p class="note">Leave it empty if the bill shows no total. The total is then not checked, and no letter can be drafted.</p>
+<div id="row-problems" role="status" aria-live="polite"></div>
+<label class="check hidden" id="g0"><input type="checkbox" id="g0-confirm"> I compared every row with my paper bill and EOB.</label>
 <div class="actions"><button class="primary" type="button" id="btn-check">Check my bill</button></div>
 </section>
 

@@ -112,7 +112,9 @@ def test_results_use_only_committed_reports(built):
 
 def test_in_browser_checker_is_published(built):
     check = built / "check"
-    for name in ("index.html", "app.js", "core.js", "labels.js", "app.css", "base.css", "own-bill.csv"):
+    for name in ("index.html", "app.js", "core.js", "labels.js", "pdfrows.js", "pdftext.js", "samples.js", "app.css",
+                 "base.css", "own-bill.csv", "vendor/pdfjs/pdf.min.mjs", "vendor/pdfjs/pdf.worker.min.mjs",
+                 "vendor/pdfjs/LICENSE", "vendor/pdfjs/README.md"):
         assert (check / name).is_file(), name
     assert not (check / "parity.mjs").exists() and not (check / "package.json").exists()
     assert (check / "own-bill.csv").read_text(encoding="utf-8") == (ROOT / "templates" / "own-bill.csv").read_text(encoding="utf-8")
@@ -126,6 +128,12 @@ def test_checker_assets_are_cache_busted(built):
     check = built / "check"
     html = (check / "index.html").read_text(encoding="utf-8")
     app = (check / "app.js").read_text(encoding="utf-8")
-    for name, text in (("app.js", html), ("app.css", html), ("base.css", html), ("core.js", app), ("labels.js", app)):
+    pdftext = (check / "pdftext.js").read_text(encoding="utf-8")
+    pdfrows = (check / "pdfrows.js").read_text(encoding="utf-8")
+    for name, text in (("app.js", html), ("app.css", html), ("base.css", html), ("core.js", app), ("labels.js", app),
+                       ("pdfrows.js", app), ("pdftext.js", app), ("samples.js", app), ("core.js", pdfrows),
+                       ("vendor/pdfjs/pdf.min.mjs", pdftext), ("vendor/pdfjs/pdf.worker.min.mjs", pdftext)):
         digest = hashlib.sha256((check / name).read_bytes()).hexdigest()[:10]
         assert f"{name}?v={digest}" in text, name
+    for vendored in ("pdf.min.mjs", "pdf.worker.min.mjs"):  # published byte for byte
+        assert (check / "vendor/pdfjs" / vendored).read_bytes() == (ROOT / "web/vendor/pdfjs" / vendored).read_bytes()

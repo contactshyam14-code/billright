@@ -153,7 +153,8 @@ The optional local AI runs through Ollama. To install it, clone <a href="{REPO_U
     return app.page("Demo", body)[2].decode("utf-8")
 
 
-WEB_FILES = ("index.html", "app.js", "core.js", "labels.js", "app.css")
+WEB_FILES = ("index.html", "app.js", "core.js", "labels.js", "pdfrows.js", "pdftext.js", "samples.js", "app.css",
+             "vendor/pdfjs/pdf.min.mjs", "vendor/pdfjs/pdf.worker.min.mjs", "vendor/pdfjs/LICENSE", "vendor/pdfjs/README.md")
 
 
 def _checker(src: Path, dst: Path) -> None:
@@ -162,6 +163,7 @@ def _checker(src: Path, dst: Path) -> None:
     import hashlib
     dst.mkdir(parents=True, exist_ok=True)
     for name in WEB_FILES:
+        (dst / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(src / "web" / name, dst / name)
     (dst / "base.css").write_text(ui.CSS, encoding="utf-8")
     shutil.copy(src / "templates" / "own-bill.csv", dst / "own-bill.csv")
@@ -178,8 +180,14 @@ def _checker(src: Path, dst: Path) -> None:
             text = text.replace(old, new)
         (dst / name).write_text(text, encoding="utf-8", newline="\n")
 
+    rewrite("pdfrows.js", {'from "./core.js"': f'from "./{tag("core.js")}"'})
+    rewrite("pdftext.js", {'"./vendor/pdfjs/pdf.min.mjs"': f'"./{tag("vendor/pdfjs/pdf.min.mjs")}"',
+                           '"./vendor/pdfjs/pdf.worker.min.mjs"': f'"./{tag("vendor/pdfjs/pdf.worker.min.mjs")}"'})
     rewrite("app.js", {'from "./core.js"': f'from "./{tag("core.js")}"',
-                       'from "./labels.js"': f'from "./{tag("labels.js")}"'})
+                       'from "./labels.js"': f'from "./{tag("labels.js")}"',
+                       'from "./pdfrows.js"': f'from "./{tag("pdfrows.js")}"',
+                       'import("./pdftext.js")': f'import("./{tag("pdftext.js")}")',
+                       'import("./samples.js")': f'import("./{tag("samples.js")}")'})
     rewrite("index.html", {'src="app.js"': f'src="{tag("app.js")}"', 'href="app.css"': f'href="{tag("app.css")}"',
                            'href="base.css"': f'href="{tag("base.css")}"'})
 

@@ -5,6 +5,7 @@
 import { OWN_BILL_COLUMNS, TOTAL, Refusal, analyzeEntries, draftLetter, fmt, hasStatedTotal, loadOwnBill,
   parseCsv, pyStrip, reconcile, renderView, sha256 } from "./core.js";
 import { CMS_NSA, NEXT_STEPS, RULE_EXPLAIN, RULE_LABEL, SAMPLE_CSV } from "./labels.js";
+import { blocking, checkRows, findRows } from "./pdfrows.js";
 
 const BROWSER_APPROVAL_LINE = "Approving lets you download this letter. It does not send it. You send it.";
 const ROW_FIELDS = OWN_BILL_COLUMNS.filter((c) => c !== "note");
@@ -13,7 +14,9 @@ const EOB_ONLY = new Set(["allowed", "plan_paid", "network"]);
 const BILL_ONLY = new Set(["place_of_service"]);
 
 const $ = (id) => document.getElementById(id);
-const state = { rows: [], name: "typed", case: null, draft: null, viewHash: "", approvedHash: "", blobUrl: "" };
+// docText: the text of the PDFs or .txt files the rows were read from. When set, gate G0 applies:
+// the rows are checked against it and the person confirms every row before the check runs.
+const state = { rows: [], name: "typed", docText: "", case: null, draft: null, viewHash: "", approvedHash: "", blobUrl: "" };
 
 function h(tag, attrs = {}, ...children) {
   const el = document.createElement(tag);
@@ -83,9 +86,11 @@ function renderRows() {
   });
 }
 
-function startRows(rows, total, name, msg) {
+function startRows(rows, total, name, msg, docText = "") {
   clearResults();
-  state.rows = rows; state.name = name;
+  state.rows = rows; state.name = name; state.docText = docText;
+  $("g0-confirm").checked = false;
+  show("g0", !!docText);
   $("stated-total").value = total;
   renderRows();
   show("step-rows");
@@ -104,6 +109,7 @@ function toCsv() {
 // ------------------------------------------------------------------ check and results
 
 function invalidate() {
+  $("g0-confirm").checked = false;  // a confirmation covers the rows as they were
   if (state.case) {
     clearResults();
     $("load-msg").replaceChildren(banner("info", "Rows changed.", "Press “Check my bill” again to update the results."));
@@ -113,11 +119,51 @@ function invalidate() {
 function clearResults() {
   state.case = null; state.draft = null; state.viewHash = ""; clearApproval();
   $("step-results").replaceChildren(); show("step-results", false); show("step-letter", false);
-  document.querySelectorAll("#rows-table tr.bad").forEach((tr) => tr.classList.remove("bad"));
+  document.querySelectorAll("#rows-table tr.bad, #rows-table tr.warn").forEach((tr) => tr.classList.remove("bad", "warn"));
+  $("row-problems").replaceChildren();
+}
+
+/** Gate G0 for rows read from documents: the code check, then the person's confirmation. */
+function rowsConfirmed() {
+  if (!state.docText) return true;
+  const total = pyStrip($("stated-total").value);
+  const rows = state.rows.map((r) => ({ ...r }));
+  if (total) rows.push({ source: "bill_total", you_owe: total });
+  const problems = checkRows(rows, state.docText);
+  const items = [];
+  let stop = false;
+  problems.forEach((list, i) => {
+    if (!list.length) return;
+    const hard = list.some(blocking);
+    stop = stop || hard;
+    const where = i < state.rows.length ? `Table row ${i + 1}` : "Printed total";
+    if (i < state.rows.length) $("rows-table").querySelector(`tbody tr[data-i="${i}"]`)?.classList.add(hard ? "bad" : "warn");
+    items.push(h("li", {}, `${where}: ${list.join("; ")}${hard ? "" : " (warning)"}`));
+  });
+  if (stop) {
+    $("row-problems").replaceChildren(h("div", { class: "banner bad", role: "status" }, h("b", {}, "Please fix these rows first."),
+      h("ul", { class: "problems" }, items)));
+    return false;
+  }
+  if (!$("g0-confirm").checked) {
+    $("row-problems").replaceChildren(banner("flag", "Confirm the rows first.",
+      "Compare every row with your paper bill and EOB, then tick the box below."), items.length
+      ? h("div", { class: "banner flag" }, h("b", {}, "Worth a second look:"), h("ul", { class: "problems" }, items)) : "");
+    return false;
+  }
+  if (items.length) {
+    $("row-problems").replaceChildren(h("div", { class: "banner flag", role: "status" },
+      h("b", {}, "You confirmed these rows despite warnings:"), h("ul", { class: "problems" }, items)));
+  }
+  return true;
 }
 
 function check() {
   clearResults();
+  if (!rowsConfirmed()) {
+    $("row-problems").scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
   let c;
   try {
     c = loadOwnBill(toCsv(), state.name);
@@ -271,7 +317,9 @@ function approve() {
 
 function clearAll() {
   clearResults();
-  state.rows = []; state.name = "typed";
+  state.rows = []; state.name = "typed"; state.docText = "";
+  show("g0", false);
+  for (const id of ["bill-pdf", "eob-pdf"]) $(id).value = "";
   $("rows-table").querySelector("tbody").replaceChildren();
   for (const id of ["csv-file", "stated-total", "provider", "patient", "statement-date"]) $(id).value = "";
   $("view").textContent = ""; $("view-hash").textContent = ""; $("approve-msg").textContent = "";
@@ -292,8 +340,71 @@ function loadText(text, name, label) {
   }
 }
 
+// ------------------------------------------------------------------ reading PDFs and text files
+
+const isPdf = (name, bytes) => /\.pdf$/i.test(name) || (bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46);
+
+async function docLines(name, bytes) {
+  if (isPdf(name, bytes)) {
+    const { pdfLines } = await import("./pdftext.js");  // pdf.js loads only when someone opens a PDF
+    return pdfLines(bytes);
+  }
+  return new TextDecoder("utf-8").decode(bytes).replace(/^\ufeff/, "").split(/\r\n|[\n\r]/).map((l) => l.trim()).filter(Boolean);
+}
+
+async function readDocs(docs, label) {
+  const btn = $("btn-read");
+  btn.disabled = true; $("btn-sample-pdfs").disabled = true;
+  $("load-msg").replaceChildren(banner("info", "Reading…", "This happens in this tab and can take a few seconds."));
+  try {
+    const rows = [], unread = [], texts = [];
+    let total = "";
+    for (const { name, bytes, kind } of docs) {
+      const lines = await docLines(name, bytes);
+      texts.push(lines.join("\n"));
+      const found = findRows(lines, kind);
+      rows.push(...found.rows);
+      unread.push(...found.unread);
+      if (kind === "bill" && found.total) total = found.total;
+    }
+    const nBill = rows.filter((r) => r.source === "bill").length, nEob = rows.length - nBill;
+    const parts = [banner(rows.length ? "info" : "flag", rows.length ? "Check each row against your documents." : "No rows found.",
+      rows.length ? `Read ${nBill} bill rows and ${nEob} EOB rows from ${label}${total ? `, and a printed total of $${total}` : ""}.`
+        : "BillRight looks for lines with a date, a code and amounts. Type the rows in instead.")];
+    if (unread.length) {
+      parts.push(h("div", { class: "banner flag" }, h("b", {}, "Lines with a date and an amount that were not read as rows."),
+        " If any is a service, add it by hand:", h("ul", { class: "unread" }, unread.slice(0, 20).map((u) => h("li", {}, u)))));
+    }
+    startRows(rows.length ? rows : [emptyRow("bill"), emptyRow("eob")], total, "pdf", h("div", {}, parts), texts.join("\n"));
+  } catch (e) {
+    if (e.constructor.name !== "PdfError") throw e;
+    $("load-msg").replaceChildren(banner("bad", "Couldn’t read that file.", e.message[0].toUpperCase() + e.message.slice(1)));
+  } finally {
+    btn.disabled = false; $("btn-sample-pdfs").disabled = false;
+  }
+}
+
+const fromBase64 = (b64) => Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
+
 function init() {
-  for (const id of ["csv-file", "btn-empty", "btn-sample"]) $(id).disabled = false;  // ready: the page works only once this script runs
+  for (const id of ["csv-file", "btn-empty", "btn-sample", "bill-pdf", "eob-pdf", "btn-read", "btn-sample-pdfs"]) $(id).disabled = false;
+  $("btn-read").addEventListener("click", async () => {
+    const docs = [];
+    for (const [id, kind] of [["bill-pdf", "bill"], ["eob-pdf", "eob"]]) {
+      const file = $(id).files[0];
+      if (!file) continue;
+      if (file.size > 10_000_000) { $("load-msg").replaceChildren(banner("bad", "File too large.", "BillRight reads files up to 10 MB.")); return; }
+      docs.push({ name: file.name, bytes: new Uint8Array(await file.arrayBuffer()), kind });
+    }
+    if (!docs.length) { $("load-msg").replaceChildren(banner("flag", "Choose a file first.", "Pick your itemized bill, your EOB, or both.")); return; }
+    await readDocs(docs, docs.length === 2 ? "your two documents" : "your document");
+  });
+  $("btn-sample-pdfs").addEventListener("click", async () => {
+    const { SAMPLE_BILL_PDF, SAMPLE_EOB_PDF } = await import("./samples.js");
+    await readDocs([{ name: "sample-bill.pdf", bytes: fromBase64(SAMPLE_BILL_PDF), kind: "bill" },
+      { name: "sample-eob.pdf", bytes: fromBase64(SAMPLE_EOB_PDF), kind: "eob" }], "the synthetic sample PDFs");
+  });
+  $("g0-confirm").addEventListener("change", () => $("row-problems").replaceChildren());  // ready: the page works only once this script runs
   $("csv-file").addEventListener("change", () => {
     const file = $("csv-file").files[0];
     if (!file) return;

@@ -19,4 +19,27 @@ if (job.letter) {
   }
 }
 if (job.labels) out.labels = await import("./labels.js").then((m) => ({ RULE_LABEL: m.RULE_LABEL, RULE_EXPLAIN: m.RULE_EXPLAIN, NEXT_STEPS: m.NEXT_STEPS, CMS_NSA: m.CMS_NSA, SAMPLE_CSV: m.SAMPLE_CSV }));
+// keep stdout for the JSON result: libraries log warnings to the console
+console.log = console.info = console.warn = (...a) => process.stderr.write(a.join(" ") + "\n");
+if (job.check_rows || job.blocking || job.numbers_in) {
+  const rows = await import("./pdfrows.js");
+  if (job.check_rows) out.check_rows = job.check_rows.map(({ rows: r, text }) => rows.checkRows(r, text));
+  if (job.blocking) out.blocking = job.blocking.map(rows.blocking);
+  if (job.numbers_in) out.numbers_in = job.numbers_in.map((t) => [...rows.numbersIn(t).values()].map(fmt).sort());
+}
+if (job.pdf) {
+  const { readFileSync } = await import("node:fs");
+  const { pdfLines } = await import("./pdftext.js");
+  const { findRows } = await import("./pdfrows.js");
+  out.pdf = [];
+  for (const { path, kind } of job.pdf) {
+    try {
+      const lines = await pdfLines(new Uint8Array(readFileSync(path)));
+      out.pdf.push({ ...findRows(lines, kind), text: lines.join("\n") });
+    } catch (e) {
+      if (e.constructor.name !== "PdfError") throw e;
+      out.pdf.push({ error: e.message });
+    }
+  }
+}
 process.stdout.write(JSON.stringify(out));
