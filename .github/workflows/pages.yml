@@ -30,7 +30,7 @@ jobs:
       - run: python -m pip install -e ".[dev]"
       # The in-browser checker must give the same answers as the Python reference, and must not be
       # able to send or store data. Deploy only if these pass.
-      - run: python -m pytest -q tests/test_web.py tests/test_site.py
+      - run: python -m pytest -q tests/test_web.py tests/test_web_pdf.py tests/test_site.py
       - run: python scripts/build_static_demo.py _site
       - uses: actions/upload-pages-artifact@v3
         with:
