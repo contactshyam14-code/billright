@@ -2,7 +2,7 @@
 """Generate synthetic bill + EOB cases with planted discrepancies.
 
 Every value comes from this script and data/codes.csv. No third-party data is
-used (see packet/02-data-boundary.md, "Licensing decision"). Standard library only.
+used (see docs/course/packet/02-data-boundary.md, "Licensing decision"). Standard library only.
 
 Usage:
     python scripts/make_cases.py --split dev --count 20 --seed dev-2026

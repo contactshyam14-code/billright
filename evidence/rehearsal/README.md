@@ -30,7 +30,7 @@ Replay uses stored responses. It cannot measure live latency or variability. Zer
 
 ## Deliberate failures
 
-Search the [verbose output](tests.txt) for each test name. The [plan](../../packet/04-plan.md#evaluation) describes the intended scenarios.
+Search the [verbose output](tests.txt) for each test name. The [plan](../../docs/course/packet/04-plan.md#evaluation) describes the intended scenarios.
 
 | ID | Test | Observed scope of the passing assertion |
 |---|---|---|

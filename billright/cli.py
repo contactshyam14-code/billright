@@ -1,4 +1,4 @@
-"""Command line (packet/04-plan.md, Toolchain).
+"""Command line (docs/course/packet/04-plan.md, Toolchain).
 
   billright case <path> [--decider rules|local|claude] [--live] [--record]
   billright mine <path> [--local | --live]

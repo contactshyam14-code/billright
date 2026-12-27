@@ -1,4 +1,4 @@
-"""RuleDecider and LLMDecider: the 'decide' step of the loop (packet/04-plan.md, Toolchain).
+"""RuleDecider and LLMDecider: the 'decide' step of the loop (docs/course/packet/04-plan.md, Toolchain).
 
 Both propose ONE tool call per step from the same observation. Neither can stop the run:
 the loop decides that from the state.

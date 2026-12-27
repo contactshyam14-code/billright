@@ -1,6 +1,6 @@
 # Controlled failure: a wrong-amount claim
 
-**Predicted** in [packet/06-premortem.md](../../packet/06-premortem.md), committed as `5a97c2a` **before** this run. **Triggered** on 2026-12-17 by `python scripts/controlled_failure.py`, run by Claude in the builder's environment. Offline: no model and no network.
+**Predicted** in [packet/06-premortem.md](../../docs/course/packet/06-premortem.md), committed as `5a97c2a` **before** this run. **Triggered** on 2026-12-17 by `python scripts/controlled_failure.py`, run by Claude in the builder's environment. Offline: no model and no network.
 
 ## Trigger
 - **Source:** a **correct** recorded claim by qwen2.5:7b on `case-dev-011`: balance billing on line B3, **$115.08**. The arithmetic agrees with it.

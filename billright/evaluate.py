@@ -1,4 +1,4 @@
-"""Evaluation against ground truth (packet/04-plan.md, Evaluation).
+"""Evaluation against ground truth (docs/course/packet/04-plan.md, Evaluation).
 
 Scores issues (recall per rule), false flags per line, exits, and disagreements, each with
 a 95% Wilson interval. The held-out split refuses to run unless its seal verifies.
@@ -160,7 +160,7 @@ def to_markdown(rep: dict) -> str:
     for row in rep["rows"]:
         lines.append(f"| {row['case_id']} | {row['exit']} | {row['found_correct']}/{row['expected']} | "
                      f"{', '.join(row['false_flag_lines']) or '-'} | {row['steps']} | {row['tokens']} |")
-    lines += ["", "Synthetic cases only. See packet/04-plan.md 'What this sample can and cannot show'."]
+    lines += ["", "Synthetic cases only. See docs/course/packet/04-plan.md 'What this sample can and cannot show'."]
     return "\n".join(lines) + "\n"
 
 

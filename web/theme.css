@@ -17,7 +17,7 @@ main,main#main{max-width:1120px;margin:0 auto;padding:40px 24px 64px}
 /* header */
 header.site{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.86);backdrop-filter:saturate(180%) blur(12px);
 -webkit-backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--line);color:var(--ink);padding:0;display:block}
-header.site .bar{display:flex;align-items:center;justify-content:space-between;gap:20px;height:64px}
+header.site .navbar{display:flex;align-items:center;justify-content:space-between;gap:20px;height:64px}
 .logo{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.2px;color:var(--ink)!important;text-decoration:none}
 .logo .mark{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#14B8A6,#0F766E);
 box-shadow:0 4px 12px rgba(15,118,110,.3)}
@@ -120,9 +120,9 @@ code{font-size:12.5px;color:var(--ink-2)}
 background:var(--teal-50);color:var(--teal);font-weight:700;margin-bottom:14px;border:1px solid var(--teal-100)}
 .steps3 b{display:block;font-size:16px;margin-bottom:4px}.steps3 span{color:var(--muted);font-size:14.5px}
 .features{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
-.feature{display:flex;gap:16px;padding:22px;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+.feat{display:flex;gap:16px;padding:22px;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
 .feature-icon{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:var(--teal-50);color:var(--teal);border:1px solid var(--teal-100)}
-.feature b{display:block;margin-bottom:4px}.feature p{margin:0;color:var(--muted);font-size:14.5px}
+.feat b{display:block;margin-bottom:4px}.feat p{margin:0;color:var(--muted);font-size:14.5px}
 .samples{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .sample{display:flex;flex-direction:column;gap:10px;padding:22px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;
 text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s,transform .15s}

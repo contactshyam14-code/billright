@@ -30,4 +30,4 @@ All ticked on 2026-12-17: each has at least one passing test in `tests/` (123 te
 
 ## Regression contract added December 19 by Codex
 
-The new [engine](tests/test_coverage.py), [web](tests/test_review_results.py) and [privacy](tests/test_privacy.py) tests require conflicting results to block a letter, unavailable values to remain unknown and deletion to be bound to reviewed local files. These later tests do not change the authorship of the initial contract or its timing.
+The new [engine](../../tests/test_coverage.py), [web](../../tests/test_review_results.py) and [privacy](../../tests/test_privacy.py) tests require conflicting results to block a letter, unavailable values to remain unknown and deletion to be bound to reviewed local files. These later tests do not change the authorship of the initial contract or its timing.

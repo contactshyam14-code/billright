@@ -18,7 +18,7 @@ BillRight can use an open-weight language model that runs **on your own computer
 |---|---|---|---|
 | Ollama | 0.40.22 for the recorded runs (2026-12-16); 0.40.25 installed on 2026-12-25 | MIT | Serves the model on `127.0.0.1:11434` |
 
-The ID, size, parameters, quantization and context come from `ollama list` and `ollama show <tag>`, run on 2026-12-25. The licenses were read from `ollama show <tag> --license` on 2026-12-16. The Ollama license was read from the LICENSE file at github.com/ollama/ollama. See [SOURCES.md](SOURCES.md).
+The ID, size, parameters, quantization and context come from `ollama list` and `ollama show <tag>`, run on 2026-12-25. The licenses were read from `ollama show <tag> --license` on 2026-12-16. The Ollama license was read from the LICENSE file at github.com/ollama/ollama. See [SOURCES.md](../SOURCES.md).
 
 ## Install
 
@@ -54,7 +54,7 @@ The ID, size, parameters, quantization and context come from `ollama list` and `
 
 ## What happened with each model
 
-These figures come from the real runs on 2026-12-16, on a laptop with a Ryzen 7 4800H, a GTX 1660 Ti and 16 GB RAM. Details are in the [README](README.md) and [packet/07-evidence.md](packet/07-evidence.md).
+These figures come from the real runs on 2026-12-16, on a laptop with a Ryzen 7 4800H, a GTX 1660 Ti and 16 GB RAM. Details are in the [README](course/README.md) and [packet/07-evidence.md](course/packet/07-evidence.md).
 
 | | qwen2.5:7b | deepseek-r1:8b |
 |---|---|---|

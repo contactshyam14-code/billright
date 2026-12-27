@@ -79,7 +79,7 @@ What these rules do **not** establish: a file in `data/cases/` can carry the mar
 
 ## Deletion
 
-**Saved files** lists uploaded groups. After reviewing the named copies and explicitly confirming, a user can delete the selected local bill, EOB, scan JSON and confirmed scan CSV. A changed file selection or content invalidates confirmation. This is ordinary file deletion. A file-system error can leave part of the group behind. Reports, traces including comparison rows, approvals, letters, manual CSVs, originals elsewhere and backups are outside that action. [Tests](../tests/test_privacy.py) use disposable files.
+**Saved files** lists uploaded groups. After reviewing the named copies and explicitly confirming, a user can delete the selected local bill, EOB, scan JSON and confirmed scan CSV. A changed file selection or content invalidates confirmation. This is ordinary file deletion. A file-system error can leave part of the group behind. Reports, traces including comparison rows, approvals, letters, manual CSVs, originals elsewhere and backups are outside that action. [Tests](../../../tests/test_privacy.py) use disposable files.
 - `billright clean` deletes `runs/`, `drafts/`, `outbox/` and `approvals/`, keeping only what is under `evidence/`. It **does not touch `my-bills/`**, so a patient's files are never deleted by surprise.
 - `billright forget` asks before removing `my-bills/out/`. It leaves the original templates, uploaded copies under `my-bills/uploads/` and confirmed `my-bills/<scan-id>.csv` files. The user must remove these separately when no longer needed, along with any downloads or backups.
 - Data a patient sent to the API after approving G3 is covered by Anthropic's retention policy, not by this project. G3 says so on screen.

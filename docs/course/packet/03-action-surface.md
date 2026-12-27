@@ -11,7 +11,7 @@ The model **proposes**. Code **decides** whether the proposed action is allowed.
 |---|---|---|---|---|
 | `load_case(path)` | read | One file under `data/cases/` | Evaluation mode only. The path must resolve inside `data/cases/` (no `..`, no absolute paths outside it). The synthetic marker must be present, or the run stops ([refusal rule](02-data-boundary.md#refusal-rule)) | `policy.py` |
 | `load_own_bill(path)` | read | One CSV under `my-bills/` | Own-bill mode only. The path must resolve inside `my-bills/`. The CSV must match the template's columns, or the run stops with `refused_bad_template` | `policy.py` |
-| Saved files (human only) | delete | Selected upload group | Review the exact local files and confirm. A session-bound snapshot must still match. The decider has no deletion tool. | [privacy.py](../billright/privacy.py) |
+| Saved files (human only) | delete | Selected upload group | Review the exact local files and confirm. A session-bound snapshot must still match. The decider has no deletion tool. | [privacy.py](../../../billright/privacy.py) |
 | upload (web UI) | write | `my-bills/uploads/` | The person chooses the files. Only .pdf, .txt or .csv up to 10 MB. Text PDFs only (scanned images refused) | `ui.upload`, `extract.document_text` |
 | scan extraction (local model) | compute on this computer | Uploaded text | Output is only a **proposal**: nothing is audited until gate G0 ([05](05-gates.md)) | `extract.ai_rows`, `extract.check_rows` |
 | local model call (Ollama) | compute on this computer | The prompt payload | `--decider local` or `mine --local`. The transport refuses any host but 127.0.0.1, localhost or ::1, so nothing leaves the machine and G3 is not needed | `llm.ollama_transport` |
@@ -51,6 +51,6 @@ Bill and EOB fields such as notes, descriptions and provider messages are **data
 | Elapsed time | 120 s checked between proposals while work remains | `budget_time` at that check. An in-flight call may run longer than the remaining time. |
 | Repeated identical tool calls | 3 | Stop with `exit=loop_detected` |
 | Local decider request | Default Ollama socket timeout of 120 s | A timeout ends the case. Scan extraction separately uses 600 s. The Claude transport uses SDK defaults. |
-| Steps in a row with no line resolved | 8 (added 2026-12-16) | Stop with `exit=loop_detected`. Added after the first live local-model run alternated two refused calls for 33 steps, which the identical-call check missed ([evidence](../evidence/model/local-2026-12-16-first-run/trace.html)) |
+| Steps in a row with no line resolved | 8 (added 2026-12-16) | Stop with `exit=loop_detected`. Added after the first live local-model run alternated two refused calls for 33 steps, which the identical-call check missed ([evidence](../../../evidence/model/local-2026-12-16-first-run/trace.html)) |
 
 These limits were set on 2026-12-15, before any code existed. Claude suggested them and the builder accepted them. **Why 40 steps:** the largest case (dev or held-out) has 9 bill lines, and each line needs about 2–4 tool calls (up to about 36), so 40 leaves a small margin. These are starting values: if the dev runs show they are too tight or too loose, the change and its reason are recorded here and in FRICTIONAL.md, **before** the held-out run. The values will live in `billright/config.py` once it is written.

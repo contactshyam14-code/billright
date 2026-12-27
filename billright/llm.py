@@ -1,4 +1,4 @@
-"""The only module allowed to reach the network (packet/02-data-boundary.md, 'What leaves the machine').
+"""The only module allowed to reach the network (docs/course/packet/02-data-boundary.md, 'What leaves the machine').
 
 Modes:
   replay  - answers come from fixtures/model/*.jsonl recorded from real API calls. No network.

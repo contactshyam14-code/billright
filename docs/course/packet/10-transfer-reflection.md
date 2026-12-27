@@ -9,10 +9,10 @@ I would let a local model read a PDF and put the bill and insurer’s explanatio
 
 ## What I will keep practicing
 
-I want to keep running local models and reading their traces. One example worth following is [the wrong amount](../evidence/controlled-failure/README.md). At step six, the proposed $215.08 and the recalculated $115.08 explain why the run stopped. A final screen saying that a run stopped would tell me much less.
+I want to keep running local models and reading their traces. One example worth following is [the wrong amount](../../../evidence/controlled-failure/README.md). At step six, the proposed $215.08 and the recalculated $115.08 explain why the run stopped. A final screen saying that a run stopped would tell me much less.
 
 ## The driver's seat
-**Contributions** · Claude wrote the original application, tests and most packet drafts, and ran the original evaluations. Codex added 42 regression cases and revised the result, privacy and review flows. See [SOURCES](../SOURCES.md).
+**Contributions** · Claude wrote the original application, tests and most packet drafts, and ran the original evaluations. Codex added 42 regression cases and revised the result, privacy and review flows. See [SOURCES](../../../SOURCES.md).
 
 **The decisions that were mine,** in my own words from our sessions (quoted, dated):
 - **The problem** (2026-12-13): *"go with the medical bill auditor"*, because *"people just pay bills without checking, wanted to help them."*

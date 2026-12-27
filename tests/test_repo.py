@@ -1,4 +1,4 @@
-"""Repository hygiene: secrets and personal data stay out of git (packet/02-data-boundary.md)."""
+"""Repository hygiene: secrets and personal data stay out of git (docs/course/packet/02-data-boundary.md)."""
 import shutil
 import subprocess
 import sys

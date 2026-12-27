@@ -26,6 +26,6 @@ These are suggestions, not predictions. If you use one, rewrite it in your own r
 3. **Approval drift.** The letter is regenerated after approval, for example on retry, and the new text is submitted under the old approval. *Check:* the `view_hash` comparison. *Trigger:* F6.
 
 ## Afterwards (to be filled in during step 7 of the [plan](04-plan.md#steps-and-dependencies))
-- **What actually happened** (2026-12-17, [evidence/controlled-failure/](../evidence/controlled-failure/README.md)): the tampered claim ($215.08 on B3 of `case-dev-011`) was refused by `reconcile.verify_claim` (recomputed $115.08), and the run ended `reconciliation_mismatch` with 0 drafts and 0 outbox files.
+- **What actually happened** (2026-12-17, [evidence/controlled-failure/](../../../evidence/controlled-failure/README.md)): the tampered claim ($215.08 on B3 of `case-dev-011`) was refused by `reconcile.verify_claim` (recomputed $115.08), and the run ended `reconciliation_mismatch` with 0 drafts and 0 outbox files.
 - **Was the prediction right?** **Right.** It showed up exactly as predicted, caught by the predicted check.
 - **The recovery:** the untampered replay accepted the same claim at the same step. The rule decider completed the case with the correct amounts ($115.08 and $77.00). **Reviewed by:** not yet signed by the builder.

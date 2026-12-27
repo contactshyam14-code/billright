@@ -1,4 +1,4 @@
-"""Gate G1 and the letter (packet/05-gates.md)."""
+"""Gate G1 and the letter (docs/course/packet/05-gates.md)."""
 import json
 
 import pytest

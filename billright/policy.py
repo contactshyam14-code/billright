@@ -1,4 +1,4 @@
-"""Permission policy enforced in code (packet/03-action-surface.md).
+"""Permission policy enforced in code (docs/course/packet/03-action-surface.md).
 
 The decider PROPOSES a tool call; `check` decides whether it may run. Every decision is
 written to the trace by the loop. Nothing here depends on what the model believes.

@@ -1,4 +1,4 @@
-"""Tool implementations (packet/03-action-surface.md, Tools).
+"""Tool implementations (docs/course/packet/03-action-surface.md, Tools).
 
 Loading and submitting are called by the loop/CLI. The decider can only reach the tools
 in policy.DECIDER_TOOLS, and only after policy.check allows the call.

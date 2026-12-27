@@ -1,4 +1,4 @@
-"""Own-bill mode (packet/01-brief.md 'Two modes', packet/02-data-boundary.md)."""
+"""Own-bill mode (docs/course/packet/01-brief.md 'Two modes', docs/course/packet/02-data-boundary.md)."""
 import json
 
 import pytest

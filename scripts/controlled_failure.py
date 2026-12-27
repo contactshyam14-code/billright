@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Controlled failure (packet/06-premortem.md): trigger a wrong-amount claim on purpose,
+"""Controlled failure (docs/course/packet/06-premortem.md): trigger a wrong-amount claim on purpose,
 show the independent check catching it, and show the recovery.
 
 Trigger: one CORRECT recorded qwen2.5:7b claim (case-dev-011, B3, balance_billing $115.08)
@@ -91,7 +91,7 @@ def main() -> int:
 
     summary = {
         "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "prediction": "packet/06-premortem.md (committed 5a97c2a before this run)",
+        "prediction": "docs/course/packet/06-premortem.md (committed 5a97c2a before this run)",
         "trigger": {"case": CASE, "line": LINE, "recorded_amount": TRUE_AMOUNT, "tampered_amount": WRONG_AMOUNT,
                     "exit": r1.exit, "reason": r1.reason, "check_event": check1,
                     "new_drafts": len(drafts_after - drafts_before), "new_outbox_files": len(outbox_after - outbox_before)},

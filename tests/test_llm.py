@@ -1,4 +1,4 @@
-"""The model client, replay, and gate G3 (packet/02-data-boundary.md, packet/05-gates.md)."""
+"""The model client, replay, and gate G3 (docs/course/packet/02-data-boundary.md, docs/course/packet/05-gates.md)."""
 import json
 
 import pytest

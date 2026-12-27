@@ -28,16 +28,16 @@ The builder reported that someone tried BillRight. No tester role, date, version
 
 | Step | Actual result |
 |---|---|
-| Install and run tests | Dependencies passed `pip check`. [165 tests passed](evidence/update/tests.txt). |
-| Run synthetic case 011 | [Ten steps](evidence/update/case-011.txt). B3 was $115.08 above the insurer’s share. B4 had no match. The two charges in question totaled $192.08. |
-| Exercise G1 | [Scripted deferral](evidence/update/web-trace.jsonl). The decision was recorded without creating an outbox letter. |
-| Try incomplete and conflicting inputs | Both showed [Review required](evidence/update/review.png). Direct requests for a letter were refused. |
+| Install and run tests | Dependencies passed `pip check`. [165 tests passed](../../evidence/update/tests.txt). |
+| Run synthetic case 011 | [Ten steps](../../evidence/update/case-011.txt). B3 was $115.08 above the insurer’s share. B4 had no match. The two charges in question totaled $192.08. |
+| Exercise G1 | [Scripted deferral](../../evidence/update/web-trace.jsonl). The decision was recorded without creating an outbox letter. |
+| Try incomplete and conflicting inputs | Both showed [Review required](../../evidence/update/review.png). Direct requests for a letter were refused. |
 
-**What changed** · The earlier tests covered the decision record but missed conflicting statements on the results page. Codex added browser-facing regression checks and a printed-total input. The [reproduction commands](evidence/update/README.md) separate these product findings from any unverified tester experience. A personal fallback run by the builder is also undocumented.
+**What changed** · The earlier tests covered the decision record but missed conflicting statements on the results page. Codex added browser-facing regression checks and a printed-total input. The [reproduction commands](../../evidence/update/README.md) separate these product findings from any unverified tester experience. A personal fallback run by the builder is also undocumented.
 
 ## Codex clean clone · December 19, 2026
 
-Codex cloned the published branch into a new temporary directory on the builder’s Windows computer, installed the package in a fresh environment, ran all 123 tests and deferred a synthetic letter. The [commands, results and limitations](evidence/rehearsal/README.md) are separate from any human run. The README now names the branch and path, gives direct commands that avoid PowerShell activation restrictions, and explains the expected $192.08 result.
+Codex cloned the published branch into a new temporary directory on the builder’s Windows computer, installed the package in a fresh environment, ran all 123 tests and deferred a synthetic letter. The [commands, results and limitations](../../evidence/rehearsal/README.md) are separate from any human run. The README now names the branch and path, gives direct commands that avoid PowerShell activation restrictions, and explains the expected $192.08 result.
 
 ## Fresh-clone rehearsal (2026-12-17) — by Claude, which is NOT a stranger
 Claude wrote most of BillRight, so this run cannot count as the stranger run. It was a rehearsal to find README problems before a real stranger tries it.

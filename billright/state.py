@@ -1,4 +1,4 @@
-"""Agent state: one status per bill line plus the bill total (packet/04-plan.md, The loop)."""
+"""Agent state: one status per bill line plus the bill total (docs/course/packet/04-plan.md, The loop)."""
 from __future__ import annotations
 
 import json

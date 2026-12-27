@@ -1,4 +1,4 @@
-"""The agent loop: exits, budgets, loop detection, policy in the loop (packet/04-plan.md)."""
+"""The agent loop: exits, budgets, loop detection, policy in the loop (docs/course/packet/04-plan.md)."""
 import json
 from decimal import Decimal
 

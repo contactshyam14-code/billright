@@ -1,4 +1,4 @@
-"""Human gates G1 (letter approval) and G3 (send to the model API) (packet/05-gates.md).
+"""Human gates G1 (letter approval) and G3 (send to the model API) (docs/course/packet/05-gates.md).
 
 An approval is bound to a SHA-256 of exactly what the person saw. No input, or anything
 other than a clear "a", never counts as approval.

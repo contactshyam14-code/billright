@@ -1,4 +1,4 @@
-"""Pinned settings: model ID, budgets, folder paths (packet/03-action-surface.md, Budget)."""
+"""Pinned settings: model ID, budgets, folder paths (docs/course/packet/03-action-surface.md, Budget)."""
 from __future__ import annotations
 
 import os
@@ -24,7 +24,7 @@ def model_folder_name(model: str) -> str:
 
 @dataclass(frozen=True)
 class Budget:
-    """Limits set 2026-12-15, before any code (packet/03-action-surface.md)."""
+    """Limits set 2026-12-15, before any code (docs/course/packet/03-action-surface.md)."""
     max_steps: int = 40
     max_tokens: int = 60_000
     max_seconds: float = 120.0

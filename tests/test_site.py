@@ -170,3 +170,26 @@ def test_vercel_config_sends_security_headers(built):
         assert "camera=()" in rule["Permissions-Policy"]
     assert "connect-src 'none'" in every["Content-Security-Policy"] and "frame-ancestors 'none'" in every["Content-Security-Policy"]
     assert "script-src" not in every["Content-Security-Policy"], "the demo pages run no scripts"
+
+
+def test_site_header_classes_do_not_clash_with_the_app_stylesheet():
+    # the web app's stylesheet (ui.CSS) is still on every page; a shared class name restyles the header
+    # (a header class "bar" once picked up the Results page's progress-bar pill)
+    from billright import ui
+    html = site.site_header() + site.site_footer()
+    for cls in {c for group in re.findall(r'class="([^"]+)"', html) for c in group.split()}:
+        assert not re.search(r"(?<![\w-])\." + re.escape(cls) + r"(?![\w-])", ui.CSS), f"class {cls} is also styled by ui.CSS"
+
+
+def test_new_page_markup_does_not_reuse_app_classes_by_accident(built):
+    # the home page's feature cards once used "feature", which the checker's step panels also use, and the
+    # checker's step 1 turned into a flex row. Only these app classes are restyled on purpose:
+    from billright import ui
+    deliberate = {"eyebrow", "hero", "lead", "primary", "secondary"}
+    home = (built / "index.html").read_text(encoding="utf-8")
+    check = (built / "check" / "index.html").read_text(encoding="utf-8")
+    parts = [home[home.index("<main"):home.index("</main>")],
+             check[check.index('<section class="check-hero">'):check.index('<section class="panel feature" id="step-load"')]]
+    for part in parts:
+        for cls in {c for group in re.findall(r'class="([^"]+)"', part) for c in group.split()} - deliberate:
+            assert not re.search(r"(?<![\w-])\." + re.escape(cls) + r"(?![\w-])", ui.CSS), f"class {cls} is also styled by ui.CSS"

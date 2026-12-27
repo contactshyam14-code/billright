@@ -1,4 +1,4 @@
-"""The independent arithmetic check (packet/04-plan.md, 'The independent check')."""
+"""The independent arithmetic check (docs/course/packet/04-plan.md, 'The independent check')."""
 import random
 from decimal import Decimal
 

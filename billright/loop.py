@@ -1,4 +1,4 @@
-"""Agent loop: observe, decide, act, record, stop (packet/04-plan.md, The loop and Exits).
+"""Agent loop: observe, decide, act, record, stop (docs/course/packet/04-plan.md, The loop and Exits).
 
 The decider only proposes. Code checks policy, runs the tool, re-checks every flag with
 arithmetic, records each step, and decides when to stop. "The model said done" is not an exit.

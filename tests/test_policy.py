@@ -1,4 +1,4 @@
-"""Permission policy enforced in code (packet/03-action-surface.md)."""
+"""Permission policy enforced in code (docs/course/packet/03-action-surface.md)."""
 import json
 import re
 
@@ -11,7 +11,7 @@ from billright.state import State
 
 
 def documented_tools() -> set[str]:
-    text = (ROOT / "packet" / "03-action-surface.md").read_text(encoding="utf-8")
+    text = (ROOT / "docs" / "course" / "packet" / "03-action-surface.md").read_text(encoding="utf-8")
     section = text.split("## Tools", 1)[1].split("\n## ", 1)[0]
     return set(re.findall(r"^\| `([a-z_]+)\(", section, re.M))
 

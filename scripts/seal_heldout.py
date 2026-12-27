@@ -53,12 +53,12 @@ def main(argv=None) -> int:
     if a.write:
         if SEAL.exists():
             print("refusing: a seal already exists. Delete it by hand only if you have not run anything "
-                  "against the held-out set, and say so in FRICTIONAL.md.", file=sys.stderr)
+                  "against the held-out set, and say so in docs/course/FRICTIONAL.md.", file=sys.stderr)
             return 2
         SEAL.write_text(json.dumps({
             "sha256": digest, "files": n,
             "sealed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "note": "Record this hash and the commit that adds this file in packet/04-plan.md.",
+            "note": "Record this hash and the commit that adds this file in docs/course/packet/04-plan.md.",
         }, indent=2) + "\n", encoding="utf-8", newline="\n")
         print(f"wrote {SEAL.relative_to(ROOT)}")
     print(f"sha256={digest} files={n}")

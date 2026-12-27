@@ -1,7 +1,7 @@
 """Shared fixtures for the BillRight contract tests.
 
 Written by Claude on 2026-12-15 at the builder's request, BEFORE any implementation
-(see SOURCES.md). Each test names the CONTRACT.md item or failure case it pins down.
+(see SOURCES.md). Each test names the docs/course/CONTRACT.md item or failure case it pins down.
 """
 from __future__ import annotations
 

@@ -44,4 +44,4 @@ Set up once (see the README), then:
 Every flag is a **possible issue worth asking about**, not a finding that you were overcharged. Each flag shows the two lines it compared and the arithmetic, so you can check it yourself. The provider's billing office and your insurer are the authority on your bill. This tool is not medical or legal advice.
 
 
-In the web app, use **Saved files** to review and delete one upload group. Reports and approvals can remain. See the [deletion guide](../packet/02-data-boundary.md#deletion).
+In the web app, use **Saved files** to review and delete one upload group. Reports and approvals can remain. See the [deletion guide](../docs/course/packet/02-data-boundary.md#deletion).

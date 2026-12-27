@@ -23,7 +23,7 @@ from .config import Settings
 from .deciders import RuleDecider
 
 SYNTHETIC_NOTE = "Every sample report on this site uses synthetic, fictional bills."
-RECORDED_ON = "2026-12-16"  # qwen2.5:7b responses recorded live that day (packet/07-evidence.md)
+RECORDED_ON = "2026-12-16"  # qwen2.5:7b responses recorded live that day (docs/course/packet/07-evidence.md)
 REPO_URL = "https://github.com/contactshyam14-code/billright"
 CONTROLLED_FAILURE_ON = "2026-12-17"  # evidence/controlled-failure/README.md
 
@@ -67,7 +67,7 @@ def site_header(prefix: str = "", current: str = "") -> str:
     here = ' aria-current="page"'
     links = "".join(f'<a href="{href}"{here if label == current else ""}>{label}</a>' for href, label in items)
     cta = f'<a class="nav-cta" href="{prefix}check/index.html"{here if current == "Check my bill" else ""}>Check my bill</a>'
-    return (f'<header class="site"><div class="wrap bar"><a class="logo" href="{prefix}index.html">'
+    return (f'<header class="site"><div class="wrap navbar"><a class="logo" href="{prefix}index.html">'
             f'<span class="mark">{icon("check", "#fff")}</span>BillRight</a>'
             f'<nav aria-label="Main">{links}{cta}</nav></div></header>')
 
@@ -191,7 +191,7 @@ def _index(app: ui.App, runs: list[tuple]) -> str:
         for (slug, case, decider, title, summary), d in runs)
     preview = _preview(app, next(d for (slug, *_), d in runs if slug == "rules-two-issues"))
     results_link = '<a href="/results">See the results</a>'
-    feature = lambda ic, t, p: (f'<div class="feature"><span class="feature-icon">{icon(ic)}</span>'
+    feature = lambda ic, t, p: (f'<div class="feat"><span class="feature-icon">{icon(ic)}</span>'
                                 f'<div><b>{t}</b><p>{p}</p></div></div>')
     body = f"""<section class="hero"><div>
 <p class="eyebrow">{icon("lock")} Free · private · no sign-up</p>

@@ -2,7 +2,7 @@
    theme.css is the site design system. */
 .check-hero{padding:16px 0 28px;max-width:760px}.check-hero h1{font-size:44px;line-height:1.08;letter-spacing:-.035em;margin:0 0 14px}
 .assurance{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:12px}
-.assurance .feature{padding:18px}.assurance .feature p{font-size:14px}
+.assurance .feat{padding:18px}.assurance .feat p{font-size:14px}
 .fine-print{color:var(--muted);font-size:14px;margin:0 0 32px}.fine-print summary{cursor:pointer;color:var(--ink-2);font-weight:500;margin-top:6px}
 .drop{background:var(--surface);border:1px dashed #CBD5E1;border-radius:12px;padding:16px}
 .drop:hover{border-color:#5EEAD4}.drop b{font-size:15px}

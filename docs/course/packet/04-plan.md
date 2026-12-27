@@ -29,7 +29,7 @@ act      → policy.check → run tool → reconciliation numbers always come fr
 record   → append step to runs/<id>/trace.jsonl (proposal, policy decision, result, tokens)
 stop?    → see "Exits" — checked by code after every step
 ```
-Only checks with verified issues and adequate coverage may proceed to `draft_letter`, `request_approval` and local export after G1. The December 19 changes are documented in the [update report](../evidence/update/README.md).
+Only checks with verified issues and adequate coverage may proceed to `draft_letter`, `request_approval` and local export after G1. The December 19 changes are documented in the [update report](../../../evidence/update/README.md).
 
 ## Exits (none of them is "the model said done")
 | Exit | Condition, checked in code | What happens |
@@ -56,10 +56,10 @@ Only checks with verified issues and adequate coverage may proceed to `draft_let
 | 3 | `policy.py`, `reconcile.py`, `gate.py`, written **without** the model | 1 | Unit tests pass (*planned*) |
 | 4 | Agent loop, both deciders, and replay | 3 | **Done 2026-12-15.** 64 tests pass; `billright case` runs end to end with the rule decider. Replay needs recordings, which need a live run (not yet done) |
 | 4b | Own-bill mode: template, `billright mine`, G3 gate, offline report | 3, 4 | A filled-in **synthetic** sample template audited with the network blocked: report produced, zero network calls (*planned*) |
-| 5 | Live runs on the dev set, recording fixtures, tuning prompts | 4 | [Development results](07-evidence.md) and [replay](../evidence/rehearsal/replay.txt) |
+| 5 | Live runs on the dev set, recording fixtures, tuning prompts | 4 | [Development results](07-evidence.md) and [replay](../../../evidence/rehearsal/replay.txt) |
 | 6 | **One** held-out run, with no tuning afterwards | 5 | [Held-out reports](07-evidence.md), one reported evaluation per decider |
-| 7 | Controlled failure: trigger, catch, recover | 4 | [Trigger and recoveries](../evidence/controlled-failure/README.md), personal review pending |
-| 8 | Trace viewer (static HTML) | 4 | [Saved HTML trace](../evidence/controlled-failure/run-3-rules-recovery/trace.html) in place of a screenshot |
+| 7 | Controlled failure: trigger, catch, recover | 4 | [Trigger and recoveries](../../../evidence/controlled-failure/README.md), personal review pending |
+| 8 | Trace viewer (static HTML) | 4 | [Saved HTML trace](../../../evidence/controlled-failure/run-3-rules-recovery/trace.html) in place of a screenshot |
 | 9 | Reviewer audit, stranger run, recording | 6, 7 | [Codex review](09-audit-note.md) and [rehearsals](../STRANGER-RUN.md). Human run and demo pending |
 
 ## Evaluation

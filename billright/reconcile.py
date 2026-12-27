@@ -1,4 +1,4 @@
-"""Independent arithmetic check. No model calls (packet/04-plan.md, The independent check).
+"""Independent arithmetic check. No model calls (docs/course/packet/04-plan.md, The independent check).
 
 `analyze` walks the bill in order and pairs each line with at most one EOB line (same date
 and code, first unused). The rules and their precedence follow data/policy_rules.json:

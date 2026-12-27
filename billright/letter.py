@@ -1,7 +1,7 @@
 """Dispute letter drafting. Amounts come from reconcile, never from model text.
 
 v1: the whole letter is a code template. The model writes none of it
-(packet/03-action-surface.md, draft_letter).
+(docs/course/packet/03-action-surface.md, draft_letter).
 """
 from __future__ import annotations
 
