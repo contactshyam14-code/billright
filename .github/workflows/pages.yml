@@ -1,5 +1,7 @@
-# Builds the static synthetic demo (scripts/build_static_demo.py) and publishes it to GitHub Pages.
-# No model, no secrets: rules runs, recorded replays and committed evaluation reports only.
+# Builds the static synthetic demo (scripts/build_static_demo.py) after the browser tests pass, and
+# publishes the same files to GitHub Pages and to Vercel (billright-beta.vercel.app, with real security headers).
+# The site itself uses no model and no secrets: rules runs, recorded replays and committed evaluation reports only.
+# Vercel needs three repository secrets: VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID.
 name: Static demo
 
 on:
@@ -35,6 +37,11 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: _site
+          retention-days: 7
 
   deploy:
     needs: build
@@ -45,3 +52,29 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  vercel:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: vercel
+      url: https://billright-beta.vercel.app
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Deploy to Vercel (production)
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::notice::VERCEL_TOKEN is not set, so the Vercel deploy was skipped."
+            exit 0
+          fi
+          npx --yes vercel@69.10.0 deploy site --prod --yes --token "$VERCEL_TOKEN"
