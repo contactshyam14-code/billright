@@ -4,7 +4,7 @@
 
 BillRight compares an itemized US medical bill with the insurer's Explanation of Benefits (EOB), line by line. It flags possible overcharges with the arithmetic shown and drafts a dispute letter that you must approve. It never pays or sends anything, and your bill never leaves your device.
 
-[**Try it live →**](https://billright-beta.vercel.app/check/) · [Sample report](https://billright-beta.vercel.app/run-rules-two-issues.html) · [Evaluation results](https://billright-beta.vercel.app/results.html)
+[**Try it live →**](https://billright-app.vercel.app/check/) · [Sample report](https://billright-app.vercel.app/run-rules-two-issues.html) · [Evaluation results](https://billright-app.vercel.app/results.html)
 
 [![Tests and deploy](https://github.com/contactshyam14-code/billright/actions/workflows/pages.yml/badge.svg)](https://github.com/contactshyam14-code/billright/actions/workflows/pages.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0F766E.svg)](LICENSE)
@@ -30,7 +30,7 @@ Each flag is a question worth asking the provider or insurer, not a guaranteed r
 
 ## How it works
 
-**In the browser** ([billright-beta.vercel.app/check](https://billright-beta.vercel.app/check/)):
+**In the browser** ([billright-app.vercel.app/check](https://billright-app.vercel.app/check/)):
 1. **Add your bill and EOB.** Open text PDFs (read in the tab with pdf.js), use the CSV template, or type the rows.
 2. **Confirm every row.** Code checks that each amount appears in your document. You confirm the rows against your paper before anything is compared.
 3. **See what to ask about.** Every difference comes with its arithmetic and the questions to ask, plus a letter you approve word for word.
