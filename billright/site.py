@@ -11,6 +11,7 @@ All runs happen in a throwaway copy of the project. The sealed held-out cases ar
 from __future__ import annotations
 
 import json
+from decimal import Decimal
 import re
 import shutil
 import tempfile
@@ -21,8 +22,7 @@ from . import loop, ui, viewer
 from .config import Settings
 from .deciders import RuleDecider
 
-DEMO_NOTICE = ("Static demo: real BillRight runs on synthetic (fictional) bills. "
-               "No AI runs on this page and nothing can be uploaded.")
+SYNTHETIC_NOTE = "Every sample report on this site uses synthetic, fictional bills."
 RECORDED_ON = "2026-12-16"  # qwen2.5:7b responses recorded live that day (packet/07-evidence.md)
 REPO_URL = "https://github.com/contactshyam14-code/billright"
 CONTROLLED_FAILURE_ON = "2026-12-17"  # evidence/controlled-failure/README.md
@@ -42,8 +42,43 @@ SHOWCASE = [
 ]
 SHOWCASE_SLUGS = [(s[0], s[3]) for s in SHOWCASE]
 
-FOOTER = ("Static demo built from synthetic runs. Flags are possible issues worth asking about, not medical, "
-          "legal or financial advice. To check a real bill, run BillRight on your own computer: nothing leaves it.")
+THEME_FILE = Path(__file__).resolve().parents[1] / "web" / "theme.css"
+SAMPLE_REPORT = "run-rules-two-issues.html"
+
+ICON = {
+    "check": '<path d="M5 12.5l4.2 4.2L19 7"/>',
+    "lock": '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    "calc": '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/>',
+    "hand": '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+    "scale": '<path d="M12 4v16M5 20h14M7 8h10M7 8l-3 6h6zM17 8l-3 6h6z"/>',
+    "shield": '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
+}
+
+
+def icon(name: str, color: str = "currentColor") -> str:
+    return (f'<svg viewBox="0 0 24 24" fill="none" stroke="{color}" stroke-width="2" stroke-linecap="round" '
+            f'stroke-linejoin="round" aria-hidden="true">{ICON[name]}</svg>')
+
+
+def site_header(prefix: str = "", current: str = "") -> str:
+    """The site's header, shared by every page. `prefix` is "../" on pages in a subfolder."""
+    items = [(f"{prefix}{SAMPLE_REPORT}", "Sample report"), (f"{prefix}results.html", "Results"),
+             (f"{prefix}how.html", "How it works"), (REPO_URL, "GitHub")]
+    here = ' aria-current="page"'
+    links = "".join(f'<a href="{href}"{here if label == current else ""}>{label}</a>' for href, label in items)
+    cta = f'<a class="nav-cta" href="{prefix}check/index.html"{here if current == "Check my bill" else ""}>Check my bill</a>'
+    return (f'<header class="site"><div class="wrap bar"><a class="logo" href="{prefix}index.html">'
+            f'<span class="mark">{icon("check", "#fff")}</span>BillRight</a>'
+            f'<nav aria-label="Main">{links}{cta}</nav></div></header>')
+
+
+def site_footer(prefix: str = "") -> str:
+    return (f'<footer class="site"><div class="wrap cols"><div><b>BillRight</b>'
+            f'<p>Compares an itemized medical bill with your insurer’s Explanation of Benefits, line by line. '
+            f'Flags are possible issues worth asking about, not medical, legal or financial advice.</p></div>'
+            f'<div><p>{SYNTHETIC_NOTE}</p><p><a href="{REPO_URL}">Source on GitHub</a> · '
+            f'<a href="{prefix}results.html">Evaluation results</a> · <a href="{prefix}check/index.html">Check my bill</a></p>'
+            f'</div></div></footer>')
 
 
 def _project_copy(src: Path, dst: Path) -> Settings:
@@ -108,13 +143,16 @@ def _form(block: str, links: dict[str, str]) -> str:
     return ""
 
 
-def staticize(doc: str, links: dict[str, str], note: str = "") -> str:
-    """Remove forms and scripts, point internal links at static files, and mark the page as a demo."""
+def staticize(doc: str, links: dict[str, str], note: str = "", current: str = "") -> str:
+    """Remove forms and scripts, point internal links at static files, and dress the page in the site design.
+    A report's provenance (what ran, when, on synthetic data) is a quiet line above its title."""
     doc = re.sub(r"<form\b.*?</form>", lambda m: _form(m.group(0), links), doc, flags=re.S)
     doc = re.sub(r"<script>.*?</script>", "", doc, flags=re.S)
-    doc = doc.replace('<a href="/privacy">Saved files</a>', "")
-    doc = doc.replace('<a href="/">Check a bill</a>', '<a href="/">Demo</a><a href="check/index.html">Check my bill</a>')
-    doc = re.sub(r"<footer>.*?</footer>", f"<footer>{ui.esc(FOOTER)}</footer>", doc, flags=re.S)
+    doc = re.sub(r"<header>.*?</header>", lambda m: site_header(current=current), doc, count=1, flags=re.S)
+    doc = re.sub(r"<footer>.*?</footer>", "", doc, flags=re.S)
+    doc = doc.replace("</body>", site_footer() + "</body>", 1)
+    doc = doc.replace("</head>", f"<style>{THEME_FILE.read_text(encoding='utf-8')}</style></head>", 1)
+    doc = doc.replace("&larr; Check another bill", "&larr; All sample reports").replace("&larr; Home", "&larr; Back")
 
     def href(m: re.Match) -> str:
         target = m.group(1)
@@ -122,38 +160,72 @@ def staticize(doc: str, links: dict[str, str], note: str = "") -> str:
             raise ValueError(f"no static page for {target}")
         return f'href="{links[target]}"'
     doc = re.sub(r'href="(/[^"]*)"', href, doc)
-    banner = ('<div class="banner info" role="note" style="background:#EEF2FF;border:1px solid #C7D2FE;'
-              f'border-radius:10px;padding:12px 14px;margin:0 0 16px">')
-    banner += f'<b>{ui.esc(DEMO_NOTICE)}</b>'
-    banner += f"<br>{ui.esc(note)}</div>" if note else "</div>"
-    return re.sub(r"(<main[^>]*>)", lambda m: m.group(1) + banner, doc, count=1)
+    if not note:
+        return doc
+    line = f'<p class="provenance"><span class="tag teal">Synthetic data</span><span>{ui.esc(note)}</span></p>'
+    if '<div class="report-head">' in doc:
+        return doc.replace('<div class="report-head">', line + '<div class="report-head">', 1)
+    return re.sub(r"(<main[^>]*>)", lambda m: m.group(1) + line, doc, count=1)
+
+
+def _preview(app: ui.App, run_dir: Path) -> str:
+    """The hero's report card, filled from the real case 011 run, never typed in."""
+    end = next(e for e in reversed(app.events(run_dir)) if e["kind"] == "exit")
+    issues = end.get("issues", [])
+    total = sum(Decimal(i["amount"]) for i in issues)
+    lines = len([c for c in end.get("comparisons", []) if c["line_id"] != "TOTAL"])
+    items = "".join(f'<li><span>{ui.esc(ui.RULE_LABEL[i["rule"]])}<small>Line {ui.esc(", ".join(i["bill_lines"]) or "total")}'
+                    f' · {ui.esc(ui.RULE_EXPLAIN[i["rule"]])}</small></span><b>{ui.money(i["amount"])}</b></li>' for i in issues)
+    return (f'<div class="preview" aria-label="Sample report"><div class="top"><span>Sample report · case 011</span>'
+            f'<span class="tag">Synthetic</span></div><div class="big"><b>{ui.money(total)}</b>'
+            f'<span>worth asking about, from a {lines}-line bill</span></div><ul>{items}</ul>'
+            f'<div class="foot">{icon("shield")}<span>Every amount recomputed by code from the bill and EOB</span></div></div>')
 
 
 def _index(app: ui.App, runs: list[tuple]) -> str:
+    kind = {"rules": "Rules", "local": "Local AI replay"}
     cards = "".join(
-        f'<div class="panel"><h2>{ui.esc(title)}</h2><p class="sub">{ui.esc(summary)}</p>'
-        f'<div class="actions"><a class="btn primary" href="/runs/eval/{d.name}">See the result</a>'
-        f'<a class="btn secondary" href="/runs/eval/{d.name}/trace">Every step</a></div></div>'
+        f'<a class="sample" href="/runs/eval/{d.name}"><span class="tag{" teal" if slug == "controlled-failure" else ""}">'
+        f'{"Controlled failure" if slug == "controlled-failure" else kind[decider]}</span><b>{ui.esc(title)}</b>'
+        f'<p>{ui.esc(summary)}</p><span class="go">View report &rarr;</span></a>'
         for (slug, case, decider, title, summary), d in runs)
-    body = f"""<section class="hero2"><p class="eyebrow">Private · runs on your computer · free</p>
-<h1>Is your medical bill right?</h1>
-<p class="lead">BillRight compares an itemized medical bill with the insurer’s Explanation of Benefits (EOB), line by line.
-It flags possible overcharges with the arithmetic shown and drafts a dispute letter that only you can approve.
-It never pays or sends anything.</p>
-<ul class="trust"><li>Local processing</li><li>Line-by-line arithmetic</li><li>Letters stay in your hands</li></ul></section>
-<section class="panel feature"><h2>Check your own bill, in your browser</h2>
-<p class="sub">Type in or open the lines from your bill and EOB. The arithmetic runs in your browser, which is told to block every
-network request, so nothing is uploaded and nothing is kept. It is tested to give the same answers as the Python version.</p>
-<div class="actions"><a class="btn primary" href="check/index.html">Check my bill</a></div></section>
-<h2 class="section">Recorded checks on synthetic bills</h2><div class="grid">{cards}</div>
-<h2 class="section">Run it yourself</h2><div class="panel"><p>The real app runs only on your own computer
-(<code>billright ui</code>, at 127.0.0.1). It reads your bill and EOB from text PDFs or a CSV template, and has you confirm every number.
-The optional local AI runs through Ollama. To install it, clone <a href="{REPO_URL}">the repository</a> and follow the README section
-“Run it from a fresh clone”.</p></div>"""
-    return app.page("Demo", body)[2].decode("utf-8")
+    preview = _preview(app, next(d for (slug, *_), d in runs if slug == "rules-two-issues"))
+    results_link = '<a href="/results">See the results</a>'
+    feature = lambda ic, t, p: (f'<div class="feature"><span class="feature-icon">{icon(ic)}</span>'
+                                f'<div><b>{t}</b><p>{p}</p></div></div>')
+    body = f"""<section class="hero"><div>
+<p class="eyebrow">{icon("lock")} Free · private · no sign-up</p>
+<h1>Know what you <em>really owe</em> on a medical bill.</h1>
+<p class="lead">BillRight compares your itemized bill with your insurer’s Explanation of Benefits, line by line, and shows
+exactly where the bill asks for more. Nothing is uploaded, and no letter goes anywhere without your approval.</p>
+<div class="cta"><a class="btn primary" href="check/index.html">Check my bill</a>
+<a class="btn secondary" href="/runs/eval/{runs[0][1].name}">See a sample report</a></div>
+<ul class="points"><li>{icon("check")}Runs in your browser</li><li>{icon("check")}Every amount recomputed</li>
+<li>{icon("check")}You approve every letter</li></ul></div>{preview}</section>
+
+<div class="section-head"><div><h2>How it works</h2><p>Three steps, all in your browser.</p></div></div>
+<ol class="steps3"><li><b>Add your bill and EOB</b><span>Open text PDFs, use the CSV template, or type the lines in.</span></li>
+<li><b>Confirm every row</b><span>Check what was read against your paper documents before anything is compared.</span></li>
+<li><b>See what to ask about</b><span>Each difference comes with its arithmetic, the questions to ask, and a letter you approve.</span></li></ol>
+
+<div class="section-head"><div><h2>Built to be trusted</h2><p>A bill checker should be careful with your data and honest about what it knows.</p></div></div>
+<div class="features">
+{feature("lock", "Private by design", "The checker runs in your browser, which is told to block every network request. Close the tab and it’s gone.")}
+{feature("calc", "Arithmetic you can verify", "Every flag shows the numbers behind it. The browser version is tested to give exactly the same answers as the reference code.")}
+{feature("hand", "You stay in control", "BillRight never pays or sends anything. A dispute letter is offered only after you approve its exact text.")}
+{feature("scale", "Honest about its limits", "Evaluated on synthetic bills with a sealed held-out set, and not yet tested on real bills. " + results_link + ".")}
+</div>
+
+<div class="section-head"><div><h2>Sample reports</h2><p>Real BillRight runs on fictional bills, including the failures it is built to catch.</p></div></div>
+<div class="samples">{cards}</div>
+
+<section class="band"><div><h2>Run the full app on your computer</h2>
+<p>The desktop version adds an optional local AI model, saved checks and the full agent trace. Clone the repository and follow the README.</p></div>
+<a class="btn" href="{REPO_URL}">View on GitHub</a></section>"""
+    return app.page("Check your medical bill against your EOB", body)[2].decode("utf-8")
 
 
-WEB_FILES = ("index.html", "app.js", "core.js", "labels.js", "pdfrows.js", "pdftext.js", "samples.js", "app.css",
+WEB_FILES = ("index.html", "app.js", "core.js", "labels.js", "pdfrows.js", "pdftext.js", "samples.js", "app.css", "theme.css",
              "vendor/pdfjs/pdf.min.mjs", "vendor/pdfjs/pdf.worker.min.mjs", "vendor/pdfjs/LICENSE", "vendor/pdfjs/README.md")
 
 
@@ -166,6 +238,9 @@ def _checker(src: Path, dst: Path) -> None:
         (dst / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(src / "web" / name, dst / name)
     (dst / "base.css").write_text(ui.CSS, encoding="utf-8")
+    page = (dst / "index.html").read_text(encoding="utf-8")
+    page = page.replace("<!--site-header-->", site_header("../", "Check my bill")).replace("<!--site-footer-->", site_footer("../"))
+    (dst / "index.html").write_text(page, encoding="utf-8", newline="\n")
     shutil.copy(src / "templates" / "own-bill.csv", dst / "own-bill.csv")
 
     # Cache busting: GitHub Pages caches files for minutes, so each reference carries a hash of the
@@ -189,7 +264,33 @@ def _checker(src: Path, dst: Path) -> None:
                        'import("./pdftext.js")': f'import("./{tag("pdftext.js")}")',
                        'import("./samples.js")': f'import("./{tag("samples.js")}")'})
     rewrite("index.html", {'src="app.js"': f'src="{tag("app.js")}"', 'href="app.css"': f'href="{tag("app.css")}"',
-                           'href="base.css"': f'href="{tag("base.css")}"'})
+                           'href="base.css"': f'href="{tag("base.css")}"',
+                           'href="theme.css"': f'href="{tag("theme.css")}"'})
+
+
+# The demo pages run no scripts and send nothing: inline styles only.
+DEMO_CSP = ("default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'none'; "
+            "form-action 'none'; base-uri 'none'; frame-ancestors 'none'")
+
+
+def _vercel(out: Path) -> None:
+    """vercel.json for hosting the same folder on Vercel, which, unlike GitHub Pages, sends real HTTP headers.
+    The checker gets its page's own policy as a header, plus frame-ancestors 'none' (a <meta> tag cannot
+    forbid framing), so no other site can embed it and trick someone into approving a letter."""
+    meta = re.search(r'Content-Security-Policy" content="([^"]+)"', (out / "check" / "index.html").read_text(encoding="utf-8")).group(1)
+    common = [
+        {"key": "X-Content-Type-Options", "value": "nosniff"},
+        {"key": "Referrer-Policy", "value": "no-referrer"},
+        {"key": "X-Frame-Options", "value": "DENY"},
+        {"key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"},
+        {"key": "Cross-Origin-Opener-Policy", "value": "same-origin"},
+    ]
+    # The rules must not overlap: two policies on one page are both enforced, and the demo's forbids scripts.
+    cfg = {"cleanUrls": False, "headers": [
+        {"source": "/((?!check/).*)", "headers": [{"key": "Content-Security-Policy", "value": DEMO_CSP}, *common]},
+        {"source": "/check/(.*)", "headers": [{"key": "Content-Security-Policy", "value": meta + "; frame-ancestors 'none'"}, *common]},
+    ]}
+    (out / "vercel.json").write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
 
 
 def build(src: Path, out: Path) -> Path:
@@ -224,16 +325,25 @@ def build(src: Path, out: Path) -> Path:
                  "how.html": (app.how()[2].decode("utf-8"), "")}
         for (slug, case, decider, *_), d in runs:
             note = _note(case, decider, built_on)
-            pages[f"run-{slug}.html"] = (app.show_run("eval", d.name)[2].decode("utf-8"), note)
+            report = app.show_run("eval", d.name)[2].decode("utf-8")
+            title = next(t for s_, t in SHOWCASE_SLUGS if s_ == slug)
+            m = re.search(r'<h1 class="report-title">(.*?)</h1>\s*<p>', report, flags=re.S)
+            report = report.replace(m.group(0), f'<h1 class="report-title">{ui.esc(title)}</h1>\n<p>{m.group(1)} · ', 1)
+            pages[f"run-{slug}.html"] = (report, note)
             trace = viewer.render(d).read_text(encoding="utf-8")
-            trace = trace.replace("<main>", f'<main><p><a href="run-{slug}.html">&larr; Back to the result</a> · '
-                          '<a href="check/index.html">Check my own bill</a></p>', 1)
+            title = next(t for s_, t in SHOWCASE_SLUGS if s_ == slug)
+            trace = trace.replace("<main>", f'<main><a href="run-{slug}.html">&larr; Back to the report</a>'
+                                  f'<div class="report-head"><div><h1 class="report-title">Every step of the agent</h1>'
+                                  f'<p class="muted">{ui.esc(title)}: each proposal, policy decision and arithmetic check, in order.</p>'
+                                  f'</div></div>', 1)
             pages[f"trace-{slug}.html"] = (trace, note)
             if slug in drafts:
                 pages[f"letter-{slug}.html"] = (app.show_draft("eval", drafts[slug][0])[2].decode("utf-8"),
                                                 "Gate G1, read-only. The approval is bound to the SHA-256 of the text shown.")
+        current = {"results.html": "Results", "how.html": "How it works", SAMPLE_REPORT: "Sample report"}
         for name, (doc, note) in pages.items():
-            (out / name).write_text(staticize(doc, links, note), encoding="utf-8")
+            (out / name).write_text(staticize(doc, links, note, current.get(name, "")), encoding="utf-8")
     _checker(src, out / "check")
+    _vercel(out)
     (out / ".nojekyll").write_text("", encoding="utf-8")
     return out

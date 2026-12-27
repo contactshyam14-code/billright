@@ -5,6 +5,7 @@ read the sealed held-out cases, never leak local paths, and label every AI run a
 """
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -60,9 +61,22 @@ def test_no_external_resources(built):
         assert "<link" not in html.lower(), name
 
 
-def test_every_page_says_it_is_a_static_demo(built):
+def test_every_page_discloses_synthetic_data_without_a_banner(built):
+    # honest but quiet: a footer line on every page and a provenance tag on every report, no banner
     for name, html in pages(built).items():
-        assert site.DEMO_NOTICE in html, name
+        assert site.SYNTHETIC_NOTE in html, name
+        assert "Static demo:" not in html, name
+    for name, html in pages(built).items():
+        if name.startswith(("run-", "trace-")):
+            assert 'class="provenance"' in html and "Synthetic data" in html, name
+
+
+def test_every_page_uses_the_site_design(built):
+    theme = (ROOT / "web" / "theme.css").read_text(encoding="utf-8")
+    for name, html in pages(built).items():
+        assert theme.strip() in html, f"{name} should carry the design system"
+        assert '<header class="site">' in html and '<footer class="site">' in html, name
+    assert (built / "check" / "theme.css").read_text(encoding="utf-8") == theme
 
 
 def test_local_ai_runs_are_labelled_replays(built):
@@ -137,3 +151,22 @@ def test_checker_assets_are_cache_busted(built):
         assert f"{name}?v={digest}" in text, name
     for vendored in ("pdf.min.mjs", "pdf.worker.min.mjs"):  # published byte for byte
         assert (check / "vendor/pdfjs" / vendored).read_bytes() == (ROOT / "web/vendor/pdfjs" / vendored).read_bytes()
+
+
+def test_vercel_config_sends_security_headers(built):
+    # Vercel can send real HTTP headers (GitHub Pages cannot): the checker's no-network policy as a header,
+    # plus protections a <meta> tag cannot give, such as refusing to be framed.
+    cfg = json.loads((built / "vercel.json").read_text(encoding="utf-8"))
+    rules = {r["source"]: {h["key"]: h["value"] for h in r["headers"]} for r in cfg["headers"]}
+    meta = re.search(r'Content-Security-Policy" content="([^"]+)"', (built / "check" / "index.html").read_text(encoding="utf-8")).group(1)
+    # two matching rules would send two policies, and browsers enforce both: the rules must not overlap
+    assert set(rules) == {"/((?!check/).*)", "/check/(.*)"}
+    check = rules["/check/(.*)"]
+    assert check["Content-Security-Policy"] == meta + "; frame-ancestors 'none'"
+    every = rules["/((?!check/).*)"]
+    for rule in (every, check):
+        for key, value in (("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"), ("X-Frame-Options", "DENY")):
+            assert rule[key] == value
+        assert "camera=()" in rule["Permissions-Policy"]
+    assert "connect-src 'none'" in every["Content-Security-Policy"] and "frame-ancestors 'none'" in every["Content-Security-Policy"]
+    assert "script-src" not in every["Content-Security-Policy"], "the demo pages run no scripts"
