@@ -1,5 +1,5 @@
 # Builds the static synthetic demo (scripts/build_static_demo.py) after the browser tests pass, and
-# publishes the same files to GitHub Pages and to Vercel (billright-app.vercel.app, with real security headers).
+# publishes the same files to GitHub Pages and to Vercel (mybillright.vercel.app, with real security headers).
 # The site itself uses no model and no secrets: rules runs, recorded replays and committed evaluation reports only.
 # Vercel needs three repository secrets: VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID.
 name: Static demo
@@ -58,7 +58,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: vercel
-      url: https://billright-app.vercel.app
+      url: https://mybillright.vercel.app
     steps:
       - uses: actions/download-artifact@v4
         with:
